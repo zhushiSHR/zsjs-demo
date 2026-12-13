@@ -7,114 +7,702 @@
     <title>ZSjs — 下一代 Web 3D 组件</title>
     <meta
       name="description"
-      content="ZSjs 是建立在 Three.js 之上的高性能 Web 3D 运行时：分块实例化、自适应分辨率、按需渲染与低硬件占用。"
+      content="ZSjs 是建立在 Three.js 之上的开源高性能 Web 3D 运行时：分块实例化、自适应分辨率、按需渲染与低硬件占用，包含完整项目文档、快速开始和 API 参考。"
     />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main class="stage">
-      <zs-viewer
-        id="viewer"
-        quality="auto"
-        render-mode="continuous"
-        background="#04080a"
-        aria-label="ZSjs 高性能三维城市演示"
-      ></zs-viewer>
+    <header class="topbar">
+      <a class="topbar-brand" href="#demo" aria-label="ZSjs 首页">ZS<span>js</span></a>
+      <nav class="topbar-nav" aria-label="主导航">
+        <a href="#overview">概览</a>
+        <a href="#features">能力</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#api">API</a>
+        <a href="#performance">性能</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="topbar-actions">
+        <span class="topbar-version">v0.1.0</span>
+        <a class="topbar-docs" href="#overview">文档</a>
+        <a
+          class="topbar-github"
+          href="https://github.com/zhushiSHR/zsjs"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
+    </header>
 
-      <div class="atmosphere" aria-hidden="true"></div>
-      <div class="grain" aria-hidden="true"></div>
+    <section class="hero" id="demo" aria-label="ZSjs 交互演示">
+      <div class="stage">
+        <zs-viewer
+          id="viewer"
+          quality="auto"
+          render-mode="continuous"
+          background="#04080a"
+          aria-label="ZSjs 高性能三维城市演示"
+        ></zs-viewer>
 
-      <header class="brand" aria-label="ZSjs 项目介绍">
-        <div class="brand-head">
-          <span class="logo">ZS<span>js</span></span>
-          <span class="version">v0.1.0</span>
-        </div>
-        <p class="eyebrow">NEXT-GEN WEB 3D / BUILT ON THREE.JS</p>
-        <h1>把整座城市，<br /><em>塞进一次心跳。</em></h1>
-        <p class="lede">
-          实例化、空间分块剔除、自适应分辨率与按需渲染。ZSjs
-          用更少的绘制和更低的像素预算，把复杂 3D 留在低功耗设备上。
-        </p>
-        <ul class="chips" aria-label="核心能力">
-          <li>CHUNKED INSTANCING</li>
-          <li>ADAPTIVE DPR</li>
-          <li>RENDER ON DEMAND</li>
-        </ul>
-      </header>
+        <div class="atmosphere" aria-hidden="true"></div>
+        <div class="grain" aria-hidden="true"></div>
 
-      <aside class="hud" aria-label="实时渲染遥测">
-        <div class="hud-head">
-          <span class="telemetry">
-            <i class="live-dot" aria-hidden="true"></i>
-            <span id="status-text">LIVE TELEMETRY</span>
-          </span>
-          <span class="quality-tag" id="quality-tag">HIGH</span>
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <span>FPS</span>
-            <strong id="stat-fps">—</strong>
+        <header class="brand" aria-label="ZSjs 项目介绍">
+          <div class="brand-head">
+            <span class="logo">ZS<span>js</span></span>
+            <span class="version">v0.1.0</span>
           </div>
-          <div class="metric">
-            <span>DRAWS</span>
-            <strong id="stat-draws">—</strong>
+          <p class="eyebrow">OPEN-SOURCE WEB 3D RUNTIME / BUILT ON THREE.JS</p>
+          <h1>把整座城市，<br /><em>塞进一次心跳。</em></h1>
+          <p class="lede">
+            ZSjs 是建立在 Three.js 之上的开源 Web 3D 运行时。它不重写场景图，而是补齐预算、调度与生命周期，让复杂 3D 在低功耗设备上也能稳定交付。
+          </p>
+          <ul class="chips" aria-label="核心能力">
+            <li>CHUNKED INSTANCING</li>
+            <li>ADAPTIVE DPR</li>
+            <li>ON-DEMAND RENDER</li>
+            <li>MIT / OPEN SOURCE</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#overview">
+              阅读项目文档 <span aria-hidden="true">↓</span>
+            </a>
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/zhushiSHR/zsjs"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
           </div>
-          <div class="metric">
-            <span>TRIANGLES</span>
-            <strong id="stat-triangles">—</strong>
-          </div>
-        </div>
-        <div class="hud-foot">
-          <div><span>DPR</span><b id="stat-dpr">—</b></div>
-          <div><span>INSTANCES</span><b id="stat-instances">—</b></div>
-          <div><span>RUNTIME</span><b>WEBGL2</b></div>
-        </div>
-      </aside>
+        </header>
 
-      <section class="dock" aria-label="演示控制">
-        <div class="control-block">
-          <span class="control-label">质量预设</span>
-          <div class="segmented" role="group" aria-label="质量预设">
-            <button class="seg" type="button" data-quality="auto" aria-pressed="true">自动</button>
-            <button class="seg" type="button" data-quality="eco" aria-pressed="false">节能</button>
-            <button class="seg" type="button" data-quality="balanced" aria-pressed="false">均衡</button>
-            <button class="seg" type="button" data-quality="high" aria-pressed="false">高性能</button>
+        <aside class="hud" aria-label="实时渲染遥测">
+          <div class="hud-head">
+            <span class="telemetry">
+              <i class="live-dot" aria-hidden="true"></i>
+              <span id="status-text">LIVE TELEMETRY</span>
+            </span>
+            <span class="quality-tag" id="quality-tag">HIGH</span>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span>FPS</span>
+              <strong id="stat-fps">—</strong>
+            </div>
+            <div class="metric">
+              <span>DRAWS</span>
+              <strong id="stat-draws">—</strong>
+            </div>
+            <div class="metric">
+              <span>TRIANGLES</span>
+              <strong id="stat-triangles">—</strong>
+            </div>
+          </div>
+          <div class="hud-foot">
+            <div><span>DPR</span><b id="stat-dpr">—</b></div>
+            <div><span>INSTANCES</span><b id="stat-instances">—</b></div>
+            <div><span>RUNTIME</span><b>WEBGL2</b></div>
+          </div>
+        </aside>
+
+        <section class="dock" aria-label="演示控制">
+          <div class="control-block">
+            <span class="control-label">质量预设</span>
+            <div class="segmented" role="group" aria-label="质量预设">
+              <button class="seg" type="button" data-quality="auto" aria-pressed="true">自动</button>
+              <button class="seg" type="button" data-quality="eco" aria-pressed="false">节能</button>
+              <button class="seg" type="button" data-quality="balanced" aria-pressed="false">均衡</button>
+              <button class="seg" type="button" data-quality="high" aria-pressed="false">高性能</button>
+            </div>
+          </div>
+          <span class="dock-line" aria-hidden="true"></span>
+          <div class="actions">
+            <button class="action" type="button" id="btn-pause" aria-pressed="false">
+              <span class="action-icon" id="pause-icon" aria-hidden="true">Ⅱ</span>
+              <span id="pause-label">暂停</span>
+            </button>
+            <button class="action" type="button" id="btn-reset">
+              <span class="action-icon" aria-hidden="true">↺</span>
+              <span>重置视角</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="hint" aria-hidden="true">
+          拖拽旋转 <span>·</span> 滚轮缩放 <span>·</span> 右键平移
+        </div>
+        <a class="license" href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="license">
+          MIT · OPEN SOURCE · BUILT ON THREE.JS
+        </a>
+        <a class="scroll-cue" href="#overview">
+          <span>SCROLL TO DOCS</span>
+          <i aria-hidden="true">↓</i>
+        </a>
+
+        <div class="boot" id="boot">
+          <div class="boot-inner">
+            <div class="boot-mark">ZS<span>js</span></div>
+            <div class="boot-track"><i></i></div>
+            <p class="boot-status" id="boot-status">正在初始化 WebGL2 运行时</p>
+            <p class="boot-meta">THREE.JS r187 / ZSJS CORE</p>
           </div>
         </div>
-        <span class="dock-line" aria-hidden="true"></span>
-        <div class="actions">
-          <button class="action" type="button" id="btn-pause" aria-pressed="false">
-            <span class="action-icon" id="pause-icon" aria-hidden="true">Ⅱ</span>
-            <span id="pause-label">暂停</span>
-          </button>
-          <button class="action" type="button" id="btn-reset">
-            <span class="action-icon" aria-hidden="true">↺</span>
-            <span>重置视角</span>
-          </button>
+
+        <noscript>
+          <div class="noscript">ZSjs 演示需要启用 JavaScript。</div>
+        </noscript>
+      </div>
+    </section>
+
+    <main class="docs">
+      <section class="doc-section" id="overview">
+        <div class="section-head">
+          <span class="kicker">01 / OVERVIEW</span>
+          <h2>Three.js 负责渲染，<br /><em>ZSjs 负责预算与生命周期。</em></h2>
+          <p class="section-lead">
+            ZSjs 是一个面向生产环境的 Web 3D 运行时。它不替代 Three.js，也不要求你切换材质系统；它把性能预算、帧调度、实例化和资源释放，整理成一套可预测的默认值。
+          </p>
+        </div>
+
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <p>
+              Three.js 已经提供了完整的场景图、几何、材质和 WebGL2 渲染器。但在真实产品里，性能问题通常不来自“画一个模型”，而来自每帧重复提交的
+              draw call、高 DPR 屏幕上不必要的像素填充、页面不可见时的空转，以及组件销毁后的 GPU 资源残留。
+            </p>
+            <p>
+              ZSjs 建立在这些问题之上：它用<strong>分块实例化</strong>降低重复对象的提交成本，用
+              <strong>deadline 帧调度</strong>稳定目标帧率，用<strong>自适应分辨率</strong>把像素预算留给真正重要的画面，并在页面隐藏、容器离屏或组件断开时主动暂停和释放。
+            </p>
+            <p>
+              你可以只使用 <code>ZSViewer</code> 管理渲染循环，也可以只使用
+              <code>ZSInstancedField</code> 管理高密度实例；两者可以独立采用，不需要一次性重写现有场景。
+            </p>
+            <div class="inline-links">
+              <a href="#features">查看核心能力 <span aria-hidden="true">↓</span></a>
+              <a href="https://github.com/zhushiSHR/zsjs" target="_blank" rel="noreferrer">
+                阅读源码 <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="fact-panel" aria-label="项目数据">
+            <div class="fact-grid">
+              <div class="fact">
+                <strong>≈14.6<span>KB</span></strong>
+                <small>核心 ESM / gzip</small>
+              </div>
+              <div class="fact">
+                <strong>31</strong>
+                <small>demo draw calls</small>
+              </div>
+              <div class="fact">
+                <strong>60<span>fps</span></strong>
+                <small>target / 144Hz safe</small>
+              </div>
+              <div class="fact">
+                <strong>MIT</strong>
+                <small>open source</small>
+              </div>
+            </div>
+            <p class="fact-note">Three.js peer dependency · &gt;=0.170 &lt;1.0</p>
+          </aside>
+        </div>
+
+        <div class="principles">
+          <article class="principle">
+            <span>01</span>
+            <h3>不接管你的场景</h3>
+            <p>场景图、相机、材质仍由你控制。ZSjs 只管理渲染预算、调度和生命周期。</p>
+          </article>
+          <article class="principle">
+            <span>02</span>
+            <h3>预算优先</h3>
+            <p>先决定这一帧能画多少像素、多少帧，再决定画什么。过载时降像素，而不是粗暴丢模型。</p>
+          </article>
+          <article class="principle">
+            <span>03</span>
+            <h3>可销毁</h3>
+            <p>组件断开、上下文丢失、路由切换时，资源有明确的释放路径，不把 GPU 内存留给下一页。</p>
+          </article>
         </div>
       </section>
 
-      <div class="hint" aria-hidden="true">
-        拖拽旋转 <span>·</span> 滚轮缩放 <span>·</span> 右键平移
-      </div>
-      <a class="license" href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="license">
-        MIT · BUILT ON THREE.JS
-      </a>
+      <section class="doc-section" id="features">
+        <div class="section-head">
+          <span class="kicker">02 / CAPABILITIES</span>
+          <h2>把性能问题，<br /><em>拆成可调度的模块。</em></h2>
+          <p class="section-lead">
+            每个模块都可以单独使用。你可以只接管实例化，也可以只接管帧调度；ZSjs 不要求你把整个渲染管线交给它。
+          </p>
+        </div>
 
-      <div class="boot" id="boot">
-        <div class="boot-inner">
-          <div class="boot-mark">ZS<span>js</span></div>
-          <div class="boot-track"><i></i></div>
-          <p class="boot-status" id="boot-status">正在初始化 WebGL2 运行时</p>
-          <p class="boot-meta">THREE.JS r187 / ZSJS CORE</p>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">01</span>
+              <span class="feature-tag">INSTANCING</span>
+            </div>
+            <h3>分块实例化</h3>
+            <p>
+              把海量重复对象切成多个 <code>InstancedMesh</code>。每个块拥有独立包围球和视锥剔除，一次
+              <code>commit()</code> 才上传脏缓冲、重算包围球。
+            </p>
+            <div class="feature-foot"><code>ZSInstancedField</code><span>chunkSize · commit()</span></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">02</span>
+              <span class="feature-tag">PACING</span>
+            </div>
+            <h3>Deadline 帧调度</h3>
+            <p>
+              不靠简单的 <code>elapsed &gt;= interval</code>。渲染目标间隔被累计到理想时间线上，在刷新 tick
+              之间交替，144Hz 屏幕上也能得到真正的平均 60fps。
+            </p>
+            <div class="feature-foot"><code>ZSFramePacer</code><span>deadline · 144Hz safe</span></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">03</span>
+              <span class="feature-tag">ADAPTIVE</span>
+            </div>
+            <h3>自适应分辨率</h3>
+            <p>
+              启动时根据设备信号选择档位，运行时用帧间隔 EMA 调整像素数。过载时降低分辨率，稳定 2.4
+              秒后才缓慢回升，避免清晰度来回抖动。
+            </p>
+            <div class="feature-foot"><code>auto · eco · balanced · high</code><span>EMA · cooldown</span></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">04</span>
+              <span class="feature-tag">ON-DEMAND</span>
+            </div>
+            <h3>按需渲染</h3>
+            <p>
+              静态场景切到 <code>on-demand</code>，只在 <code>invalidate()</code> 时绘制。页面不可见或容器滚出视口时自动暂停，静置页面的 GPU 占用接近空载。
+            </p>
+            <div class="feature-foot"><code>renderMode: 'on-demand'</code><span>invalidate()</span></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">05</span>
+              <span class="feature-tag">WEB COMPONENT</span>
+            </div>
+            <h3>原生组件封装</h3>
+            <p>
+              提供 <code>&lt;zs-viewer&gt;</code> 自定义元素和框架无关的 <code>ZSViewer</code> 类。
+              <code>ready</code> Promise、<code>zs-ready</code> / <code>zs-error</code> 事件让挂载和错误处理都可预期。
+            </p>
+            <div class="feature-foot"><code>&lt;zs-viewer&gt;</code><span>ready · events</span></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="feature-num">06</span>
+              <span class="feature-tag">LIFECYCLE</span>
+            </div>
+            <h3>资源与生命周期</h3>
+            <p>
+              <code>disposeScene()</code> 去重释放 geometry、material、texture；Web Component 断开时销毁 viewer
+              和 WebGL 上下文，重新连接会创建新的实例。
+            </p>
+            <div class="feature-foot"><code>disposeScene()</code><span>context restore · dispose</span></div>
+          </article>
+        </div>
+
+        <div class="pipeline" aria-label="ZSjs 帧预算管线">
+          <div class="pipeline-node">
+            <span>01</span>
+            <b>场景变更</b>
+            <small>add / invalidate</small>
+          </div>
+          <span class="pipeline-arrow" aria-hidden="true">→</span>
+          <div class="pipeline-node">
+            <span>02</span>
+            <b>帧预算</b>
+            <small>ZSFramePacer</small>
+          </div>
+          <span class="pipeline-arrow" aria-hidden="true">→</span>
+          <div class="pipeline-node">
+            <span>03</span>
+            <b>像素预算</b>
+            <small>adaptive DPR</small>
+          </div>
+          <span class="pipeline-arrow" aria-hidden="true">→</span>
+          <div class="pipeline-node">
+            <span>04</span>
+            <b>WebGL2</b>
+            <small>draw calls</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="quickstart">
+        <div class="section-head">
+          <span class="kicker">03 / QUICK START</span>
+          <h2>从 clone 到第一帧，<br /><em>四条命令。</em></h2>
+          <p class="section-lead">
+            当前版本以源码 / 本地包交付。先构建仓库，再把 Three.js 和 ZSjs 接入现有项目；示例代码可以直接复制。
+          </p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h3>获取源码并构建</h3>
+              <p>需要 Node.js 20.19+。构建会生成 <code>dist/</code> 和可预览的 <code>dist-demo/</code>。</p>
+              <div class="code-block">
+                <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+                <pre><code>git clone https://github.com/zhushiSHR/zsjs.git
+cd zsjs
+npm install
+npm run build
+npm run preview</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h3>安装到现有项目</h3>
+              <p>Three.js 是 peer dependency，不会被重复打包。TypeScript 项目还需要 Three.js 的类型声明。</p>
+              <div class="code-block">
+                <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+                <pre><code>npm install three
+npm install -D @types/three
+
+<span class="cmt"># 先在 zsjs 仓库执行 npm run build</span>
+npm install ../zsjs</code></pre>
+              </div>
+              <p class="code-note">npm 包发布后，可直接替换为 <code>npm install zsjs</code>。</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h3>给 viewer 一个明确尺寸的容器</h3>
+              <p>ZSjs 会把 canvas 的 CSS 尺寸设为容器的 100%，但不会替容器创建布局。</p>
+              <div class="code-block">
+                <div class="code-head"><span>index.html</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+                <pre><code>&lt;div id="scene" style="width: 100%; height: 100vh"&gt;&lt;/div&gt;</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step">
+            <span class="step-num">04</span>
+            <div class="step-body">
+              <h3>创建 viewer，加入第一个物体</h3>
+              <p>
+                下面的例子创建一个透视相机、一个立方体和一组轨道控制器。所有资源都留在你的场景图里，ZSjs
+                只接管渲染循环。
+              </p>
+              <div class="code-block">
+                <div class="code-head"><span>main.ts</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+                <pre><code>import type { PerspectiveCamera } from 'three';
+import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three';
+import { ZSOrbitControls, ZSViewer } from 'zsjs';
+
+const viewer = new ZSViewer('#scene', {
+  quality: 'auto',
+  renderMode: 'continuous',
+  maxPixelRatio: 1.75,
+});
+
+const camera = viewer.camera as PerspectiveCamera;
+camera.position.set(6, 4, 8);
+camera.lookAt(0, 1, 0);
+
+const cube = new Mesh(
+  new BoxGeometry(1.5, 1.5, 1.5),
+  new MeshStandardMaterial({ color: 0x74ffe1, roughness: 0.35 }),
+);
+cube.position.y = 1;
+viewer.scene.add(cube);
+
+const controls = new ZSOrbitControls(camera, viewer.domElement, {
+  target: { x: 0, y: 1, z: 0 },
+});
+controls.onChange(() => viewer.invalidate());
+viewer.onBeforeRender((dt) =&gt; controls.update(dt));</code></pre>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout">
+          <strong>容器必须有尺寸。</strong>
+          如果父元素高度为 0，canvas 也会是 0。用 <code>height: 100vh</code>、固定高度或 flex/grid
+          布局给容器一个确定的尺寸。
+        </div>
+
+        <details class="code-details">
+          <summary>或者：使用原生 &lt;zs-viewer&gt; Web Component</summary>
+          <div class="code-block">
+            <div class="code-head"><span>index.html</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+            <pre><code>&lt;zs-viewer
+  id="viewer"
+  quality="auto"
+  render-mode="continuous"
+  background="#04080a"
+  style="display: block; width: 100%; height: 100vh"
+&gt;&lt;/zs-viewer&gt;
+
+&lt;script type="module"&gt;
+  import { defineZSViewer } from 'zsjs';
+
+  defineZSViewer();
+  const viewer = await document.querySelector('#viewer').ready;
+
+  <span class="cmt">// viewer.scene / viewer.camera 从这里开始使用</span>
+  viewer.invalidate();
+&lt;/script&gt;</code></pre>
+          </div>
+        </details>
+      </section>
+
+      <section class="doc-section" id="api">
+        <div class="section-head">
+          <span class="kicker">04 / API</span>
+          <h2>少量 API，<br /><em>明确的资源所有权。</em></h2>
+          <p class="section-lead">
+            ZSjs 不隐藏 Three.js。你仍然直接操作 <code>scene</code>、<code>camera</code> 和
+            <code>renderer</code>；ZSjs 只在你需要预算和调度的地方介入。
+          </p>
+        </div>
+
+        <div class="api-grid">
+          <article class="api-card">
+            <div class="api-card-head"><h3>ZSViewer</h3><span>CORE</span></div>
+            <code class="api-signature">new ZSViewer(container, options?)</code>
+            <div class="table-wrap">
+              <table class="api-table">
+                <thead>
+                  <tr><th>Option</th><th>Default</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>quality</code></td><td><code>'auto'</code></td><td>画质档位：auto / eco / balanced / high</td></tr>
+                  <tr><td><code>renderMode</code></td><td><code>'continuous'</code></td><td>或 <code>'on-demand'</code>，只在 invalidate 时绘制</td></tr>
+                  <tr><td><code>targetFps</code></td><td>档位值</td><td>覆盖帧率上限，范围 15–240</td></tr>
+                  <tr><td><code>maxPixelRatio</code></td><td>档位值</td><td>覆盖 DPR 上限</td></tr>
+                  <tr><td><code>pauseWhenHidden</code></td><td><code>true</code></td><td>页面隐藏时暂停</td></tr>
+                  <tr><td><code>pauseWhenOffscreen</code></td><td><code>true</code></td><td>容器离开视口时暂停</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="api-tags" aria-label="ZSViewer 方法">
+              <code>invalidate()</code>
+              <code>setQuality()</code>
+              <code>setRenderMode()</code>
+              <code>onBeforeRender()</code>
+              <code>dispose()</code>
+            </div>
+            <p class="api-foot">事件：<code>stats</code> <code>resize</code> <code>quality</code> <code>visibility</code> <code>error</code></p>
+          </article>
+
+          <article class="api-card">
+            <div class="api-card-head"><h3>ZSInstancedField</h3><span>INSTANCING</span></div>
+            <code class="api-signature">new ZSInstancedField({ geometry, material, capacity, chunkSize })</code>
+            <div class="table-wrap">
+              <table class="api-table">
+                <thead>
+                  <tr><th>Method</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>addInstance(matrix, color?)</code></td><td>追加实例，commit 后生效</td></tr>
+                  <tr><td><code>setTransformAt(i, pos, scale?, rotY?)</code></td><td>位置 + 尺寸 + Y 轴旋转</td></tr>
+                  <tr><td><code>setColorAt(i, color)</code></td><td>写入实例颜色</td></tr>
+                  <tr><td><code>commit()</code></td><td>上传脏缓冲，更新 count 和包围球</td></tr>
+                  <tr><td><code>dispose()</code></td><td>释放实例缓冲并从场景树移除</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="api-foot">不拥有 geometry / material；共享资源由调用方释放。</p>
+          </article>
+        </div>
+
+        <div class="api-example">
+          <div class="api-example-copy">
+            <span class="kicker">ON-DEMAND</span>
+            <h3>静态场景，只在需要时绘制。</h3>
+            <p>
+              控件变化时调用 <code>invalidate()</code>，其余时间不提交帧。适合仪表盘、产品展示和滚动到视口才初始化的 3D 模块。
+            </p>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>on-demand.ts</span><button class="copy-btn" type="button" data-copy>复制</button></div>
+            <pre><code>const viewer = new ZSViewer('#scene', {
+  renderMode: 'on-demand',
+});
+
+const controls = new ZSOrbitControls(
+  viewer.camera,
+  viewer.domElement,
+);
+
+controls.onChange(() =&gt; viewer.invalidate());
+viewer.onBeforeRender((dt) =&gt; controls.update(dt));</code></pre>
+          </div>
+        </div>
+
+        <p class="api-note">
+          完整参数、事件和资源释放约定见
+          <a href="https://github.com/zhushiSHR/zsjs/blob/main/README.md" target="_blank" rel="noreferrer">README</a>
+          与
+          <a href="https://github.com/zhushiSHR/zsjs/blob/main/ARCHITECTURE.md" target="_blank" rel="noreferrer">ARCHITECTURE.md</a>。
+        </p>
+      </section>
+
+      <section class="doc-section" id="performance">
+        <div class="section-head">
+          <span class="kicker">05 / PERFORMANCE</span>
+          <h2>默认低占用，<br /><em>质量按需升级。</em></h2>
+          <p class="section-lead">
+            ZSjs 的默认值偏向“先跑起来，再变好”：关闭不必要的渲染特性，限制像素预算，然后在设备允许时逐步提升清晰度。
+          </p>
+        </div>
+
+        <div class="perf-grid">
+          <div class="perf-copy">
+            <p>
+              启动时，ZSjs 会根据 <code>hardwareConcurrency</code>、<code>deviceMemory</code>、移动端 / 省流量信号选择初始档位。
+              运行时，它用帧间隔的 EMA 判断是否过载：先降低像素数，稳定 2.4 秒后才缓慢回升。
+            </p>
+            <ul class="perf-list">
+              <li><span>01</span><div><strong>低占用默认值</strong><small><code>antialias: false</code>、<code>stencil: false</code>、默认无阴影、<code>powerPreference: 'high-performance'</code></small></div></li>
+              <li><span>02</span><div><strong>自动暂停</strong><small>页面隐藏、容器离屏、组件断开时停止绘制，释放 rAF 和 GPU 占用</small></div></li>
+              <li><span>03</span><div><strong>明确的释放路径</strong><small><code>disposeScene()</code> 去重释放共享资源；Web Component 断开时销毁上下文</small></div></li>
+              <li><span>04</span><div><strong>WebGL2</strong><small>需要支持 WebGL2 的现代浏览器；不提供 WebGL1 回退</small></div></li>
+            </ul>
+          </div>
+
+          <aside class="quality-card">
+            <div class="quality-head"><span>QUALITY PRESETS</span><span>DPR / MIN SCALE / FPS</span></div>
+            <table class="quality-table">
+              <thead>
+                <tr><th>预设</th><th>DPR</th><th>下限</th><th>目标</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>eco</code></td><td>1.0</td><td>0.60</td><td>30</td></tr>
+                <tr><td><code>balanced</code></td><td>1.5</td><td>0.70</td><td>60</td></tr>
+                <tr><td><code>high</code></td><td>2.0</td><td>0.80</td><td>60</td></tr>
+                <tr><td><code>auto</code></td><td>设备</td><td>设备</td><td>设备</td></tr>
+              </tbody>
+            </table>
+            <p>显式传入 <code>maxPixelRatio</code>、<code>minResolutionScale</code>、<code>targetFps</code> 会覆盖档位值。</p>
+          </aside>
+        </div>
+
+        <div class="metric-band">
+          <div><strong>2,037</strong><span>buildings</span></div>
+          <div><strong>4,556</strong><span>instances</span></div>
+          <div><strong>31</strong><span>draw calls</span></div>
+          <div><strong>64,986</strong><span>triangles</span></div>
+        </div>
+
+        <p class="perf-note">
+          演示基准：1440×900 DPR 1 与 390×844 DPR 2 均达到 60fps 目标；实际结果取决于设备、浏览器和场景复杂度。
+        </p>
+      </section>
+
+      <section class="doc-section" id="faq">
+        <div class="section-head">
+          <span class="kicker">06 / FAQ</span>
+          <h2>开始之前，<br /><em>你可能想知道。</em></h2>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>ZSjs 和 Three.js 是什么关系？</summary>
+            <p>
+              Three.js 是 peer dependency，负责场景图、几何、材质和 WebGL2 渲染。ZSjs 不 fork、不重写渲染器，只增加预算调度、实例化封装、自适应画质和生命周期管理。你仍然可以使用 Three.js 的全部能力。
+            </p>
+          </details>
+          <details>
+            <summary>可以在 React / Vue / Svelte 中使用吗？</summary>
+            <p>
+              可以。使用框架无关的 <code>ZSViewer</code> 类，或直接把 <code>&lt;zs-viewer&gt;</code> 放进模板。框架只负责挂载容器和处理卸载，ZSjs 负责 canvas、渲染循环和资源释放。
+            </p>
+          </details>
+          <details>
+            <summary>为什么核心只有约 14.6KB？</summary>
+            <p>
+              Three.js 不打进 ZSjs 的 bundle，而是作为 peer dependency 由应用提供。核心只包含帧调度、质量策略、实例化字段、轨道控制器和 Web Component 封装。
+            </p>
+          </details>
+          <details>
+            <summary>支持 WebGL1 吗？</summary>
+            <p>
+              不支持。ZSjs 以 WebGL2 为基线，统一使用 InstancedMesh、VAO 等能力，避免为旧设备维护两套渲染分支。请在现代 Chrome、Edge、Firefox 或 Safari 中使用。
+            </p>
+          </details>
+          <details>
+            <summary>v0.1.0 可以直接上生产吗？</summary>
+            <p>
+              v0.1.0 是首个公开版本，API 仍可能演进。建议先在目标设备上运行 demo、单元测试和真实场景压测，并锁定使用的 commit 或本地包版本。
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section class="doc-section final-section" id="community">
+        <div class="final-cta">
+          <div class="final-copy">
+            <span class="kicker">OPEN SOURCE / MIT</span>
+            <h2>下一帧，<br /><em>从 ZSjs 开始。</em></h2>
+            <p>
+              ZSjs 是 MIT 开源项目，面向 JavaScript / TypeScript 社区。欢迎提交 issue、性能数据、设备兼容性反馈，或直接参与实现。
+            </p>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="https://github.com/zhushiSHR/zsjs" target="_blank" rel="noreferrer">
+                GitHub 仓库 <span aria-hidden="true">↗</span>
+              </a>
+              <a class="btn btn-ghost" href="https://cnb.cool/shihaoran/ZSjs" target="_blank" rel="noreferrer">
+                CNB 镜像 <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          <div class="final-terminal">
+            <div class="terminal-head"><span>terminal</span><span>zsh</span></div>
+            <pre><code>git clone https://github.com/zhushiSHR/zsjs.git
+cd zsjs
+npm install
+npm run build
+npm run preview</code></pre>
+            <p>打开 http://127.0.0.1:4173</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">ZS<span>js</span><small>v0.1.0</small></div>
+        <p class="footer-copy">MIT License · Built on Three.js r187 · Designed for the JavaScript community.</p>
+        <div class="footer-links">
+          <a href="#demo">返回演示 ↑</a>
+          <a href="https://github.com/zhushiSHR/zsjs" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="./LICENSE">License</a>
+          <a href="./THIRD_PARTY_NOTICES.md">Notices</a>
         </div>
       </div>
+    </footer>
 
-      <noscript>
-        <div class="noscript">ZSjs 演示需要启用 JavaScript。</div>
-      </noscript>
-    </main>
     <script type="module" src="./assets/zsjs-demo.js"></script>
   </body>
 </html>
